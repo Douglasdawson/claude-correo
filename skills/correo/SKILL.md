@@ -321,6 +321,13 @@ bash $C saliente <dominio> ~/.config/<proyecto>-resend.token
 - Descartado **Cloudflare Email Sending**: exige plan Workers Paid.
 
 Luego, en la app: `RESEND_API_KEY`, `RESEND_FROM="Nombre <algo@dominio>"`, `OWNER_EMAIL`.
+⚠️ **Si la app manda por el SMTP de Resend desde el VPS de Hetzner, usa el puerto 587, nunca el 465**
+(5-oct-2026, una tienda en un VPS de Hetzner). Hetzner bloquea la salida por 25 y 465: nodemailer se queda colgado
+en `connect` **sin error ni log** (por defecto espera 2 min), el pedido se crea bien y ningún email
+sale; Resend ni siquiera registra el intento (`GET /emails` vacío). Se comprueba en un comando desde
+el VPS: `for p in 465 587; do timeout 6 bash -c "</dev/tcp/smtp.resend.com/$p" && echo $p ok || echo $p bloqueado; done`.
+Pon `connectionTimeout`/`greetingTimeout` (~15 s) en el transporte para que un puerto bloqueado salga
+como error en el log. (El 465 del «Enviar como» de Gmail no cuenta: ese lo usa Google, no el VPS.)
 ⚠️ **Tras ponerlas hace falta redeploy** o el contenedor sigue con las viejas y no sale ningún email.
 
 ```bash
