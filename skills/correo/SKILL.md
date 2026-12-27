@@ -291,6 +291,12 @@ Activa Email Routing, crea MX + SPF + DKIM, da de alta el destino y pone el **ca
 - ⚠️ **Se niega si el dominio ya tiene MX de otro proveedor.** Montar Email Routing encima deja a
   su dueño sin correo, y no se nota hasta que alguien se queja. Existe `--forzar`; piénsalo dos
   veces, sobre todo en un dominio de cliente.
+- ⚠️ **Migrar desde un proveedor VIVO (Google Workspace): `entrante --forzar` borra los MX ANTES de crear el
+  catch-all y no toca el SPF** (27-dic-2026). Orden bueno: `alta-destino` y verificar → copia de los registros →
+  PUT del catch-all → SPF con `include:_spf.mx.cloudflare.net` SIN quitar el del proveedor viejo mientras se siga
+  enviando desde él → cambiar los MX. Después `test` dio `550 5.1.1 Address does not exist` unos 2 min y pasó a 250
+  solo: en ese rato el correo que entre REBOTA, así que hazlo en hora valle y restaura los MX si pasa de 5 min.
+  No hace falta exportar antes: el buzón viejo sigue intacto hasta que se cancele la suscripción.
 - El **catch-all** acepta cualquier dirección: `info@`, `pepe@`, `facturacion@` funcionan sin crear
   nada. A cambio entra también el spam a buzones inventados. Cuando cada dirección deba ir a una
   persona distinta, sustituirlo por reglas concretas.
