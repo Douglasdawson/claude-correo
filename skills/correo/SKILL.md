@@ -300,7 +300,8 @@ Activa Email Routing, crea MX + SPF + DKIM, da de alta el destino y pone el **ca
 ## Fase 4 — enviar
 
 Hace falta una **cuenta de Resend por dominio** ([signup](https://resend.com/signup), gratis, sin
-tarjeta): el plan free admite **un solo dominio**, y así la cuota queda aislada — un pico de otro
+tarjeta). El plan free admite **3 dominios** desde 2026 (antes 1; docs de Resend, dic-2026), pero una
+cuenta por proyecto deja la cuota aislada — un pico de otro
 proyecto no deja sin salir un boarding pass ya cobrado. La key va a
 `~/.config/<proyecto>-resend.token` (convención, no ley: lo único que importa es que el token esté
 en un fichero y no en el chat).
@@ -311,13 +312,16 @@ bash $C saliente <dominio> ~/.config/<proyecto>-resend.token
 
 - **Truco para dar de alta N cuentas sin N buzones**: si ya tienes un dominio propio con catch-all
   (Fase 3), `resend-<cliente>@tudominio.com` es una dirección válida que cae en tu bandeja sin
-  crear nada. Aviso honesto: encadenar cuentas free para esquivar el límite de 1 dominio roza sus
+  crear nada. Aviso honesto: encadenar cuentas free para esquivar el límite de dominios roza sus
   condiciones de uso; a partir de ~8-10 clientes la salida limpia es **Resend Pro** (20 $/mes,
   varios dominios en una cuenta) — decisión de negocio, no técnica.
 - Resend pide MX + TXT sobre el subdominio **`send.`** y el DKIM en el apex, así que **no colisiona**
   con el SPF de Cloudflare Email Routing. Contraintuitivo: uno da por hecho que hay que combinar
   los SPF y no hace falta. (Si algún proveedor sí lo pidiera: solo puede haber **un** SPF por
   nombre, dos se anulan entre sí.)
+- ⚠️ **`send.dominio` verificado NO permite enviar como `alguien@dominio`** (27-dic-2026): son dominios distintos
+  para Resend y el apex da 403. Y un DKIM `resend._domainkey` en el apex no prueba que esté en ESTA cuenta:
+  `estado` lo da en verde aunque sea de otra. Compruébalo con un envío a `delivered@resend.dev`.
 - Cuotas free: **3.000/mes y 100/día**. Con 1-2 emails por venta, el techo son ~50 ventas diarias.
 - Descartado **Cloudflare Email Sending**: exige plan Workers Paid.
 
@@ -691,7 +695,7 @@ de su primo, lo que sea): montar Email Routing encima **deja al cliente sin corr
 bucle salta todo lo que tenga MX ajeno, y por eso `--montar` pide el destino explícito en vez de
 recordar el último usado.
 
-Para el envío, el plan gratis de Resend admite **1 dominio por cuenta**: con una cartera, o son
+Para el envío, el plan gratis de Resend admite **3 dominios por cuenta** (dic-2026): con una cartera, o son
 N cuentas (cada una con su token) o se pasa a un plan que admita varios dominios. Es una decisión
 de negocio, no técnica — pero cuéntala antes de montar la tercera cuenta gratis.
 
