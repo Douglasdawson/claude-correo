@@ -817,6 +817,24 @@ print(len([x for x in (json.load(sys.stdin).get("result") or []) if x["name"] ==
 }
 
 # ---------------------------------------------------------------------------
+# alta-destino — SOLO da de alta el buzon, sin tocar DNS ni reglas. Para migrar
+# desde otro proveedor: el destino se verifica ANTES de mover el MX
+# ---------------------------------------------------------------------------
+cmd_alta_destino() {
+  need_cf
+  local d="${1:-}" dest="${2:-}"
+  [ -n "$d" ] && [ -n "$dest" ] || { echo "uso: correo.sh alta-destino <dominio> <destino>" >&2; return 1; }
+  need_routing || return 1
+  local acc; acc=$(acc_id) || return 1
+  local e; e=$(dest_estado "$acc" "$dest")
+  [ -z "$e" ] || { info "$dest ya estaba dado de alta: $e"; return 0; }
+  local r; r=$(cf_post "/accounts/$acc/email/routing/addresses" "{\"email\":\"$dest\"}")
+  cf_ok "$r" || { mal "no se pudo dar de alta $dest"; return 1; }
+  ok "alta pedida — le llega un correo de verificacion a $dest"
+  info "el DNS de $d no se ha tocado. Comprueba con: correo.sh destinos $d"
+}
+
+# ---------------------------------------------------------------------------
 # permisos — que puede hacer DE VERDAD el token. Convierte un 10000 (que parece
 # de sesion y es de permisos) en una lista de que falta. 1-ago-2026: el token en
 # uso no tenia ni Zone→Email Routing ni Account→Email Routing Addresses, y eso
@@ -1249,6 +1267,7 @@ case "${1:-}" in
   apuntar)      shift; cmd_apuntar "$@" ;;
   importar)     shift; cmd_importar "$@" ;;
   entrante)     shift; cmd_entrante "$@" ;;
+  alta-destino) shift; cmd_alta_destino "$@" ;;
   destinos)     shift; cmd_destinos "$@" ;;
   permisos)     shift; cmd_permisos "$@" ;;
   saliente)     shift; cmd_saliente "$@" ;;
@@ -1256,5 +1275,5 @@ case "${1:-}" in
   test)         shift; cmd_test "$@" ;;
   probar-envio) shift; cmd_probar_envio "$@" ;;
   estado)       shift; cmd_estado "$@" ;;
-  *) echo "uso: correo.sh [estado|flota|entregas|permisos|inventario|precheck|zona|paridad|importar|apuntar|entrante|destinos|saliente|dmarc|test|probar-envio] <dominio> …" >&2; exit 1 ;;
+  *) echo "uso: correo.sh [estado|flota|entregas|permisos|inventario|precheck|zona|paridad|importar|apuntar|entrante|alta-destino|destinos|saliente|dmarc|test|probar-envio] <dominio> …" >&2; exit 1 ;;
 esac

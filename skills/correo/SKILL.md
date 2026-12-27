@@ -33,6 +33,7 @@ bash $C importar <dominio>                   # copia la zona del registrador (el
 bash $C apuntar <dominio> <ip>               # apex + www a esa IP, en gris (rellena una zona vacía)
 bash $C ns <dominio> [--a-cloudflare]        # los NS en el registrador; los cambia si paridad va verde
 bash $C entrante <dominio> <destino>         # Email Routing + catch-all
+bash $C alta-destino <dominio> <destino>     # solo el buzón, sin tocar el MX (migrar desde Google Workspace)
 bash $C destinos <dominio>                   # quién recibe y si está VERIFICADO ← el fallo nº1
 bash $C entregas <dominio> [desde]           # qué hizo Cloudflare con cada mensaje que entró
 bash $C saliente <dominio> <fichero-token>   # Resend: alta, DKIM, verificación
